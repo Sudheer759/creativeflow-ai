@@ -1,0 +1,39 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run CreativeFlow AI (Dev)",
+      "type": "shell",
+      "command": "npm run dev",
+      "isBackground": true,
+      "runOptions": {
+        "runOn": "folderOpen"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Run Checks (Typecheck + Lint + Build + Test)",
+      "type": "shell",
+      "command": "npm run typecheck && npm run lint && npm run build && npm test",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Run Production Server",
+      "type": "shell",
+      "command": "npm run build && npm start",
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}
