@@ -212,8 +212,10 @@ export function App() {
         setUploadError("Please upload a PNG, JPEG, or WebP image.");
         return;
       }
-      if (file.size > 8 * 1024 * 1024) {
-        setUploadError("Uploaded image must be 8 MB or smaller.");
+      // Vercel rejects request bodies over 4.5 MB, and the image is sent as
+      // base64 (about 33% larger), so keep uploads at 3 MB or smaller.
+      if (file.size > 3 * 1024 * 1024) {
+        setUploadError("Uploaded image must be 3 MB or smaller.");
         return;
       }
 

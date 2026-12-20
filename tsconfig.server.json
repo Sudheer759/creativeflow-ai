@@ -13,5 +13,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["server/**/*.ts", "src/types/agent.ts"]
+  "include": ["server/**/*.ts", "api/**/*.ts", "src/types/agent.ts"]
 }
