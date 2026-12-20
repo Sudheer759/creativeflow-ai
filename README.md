@@ -135,3 +135,15 @@ CreativeFlow AI enforces these exact six approved GoStudio.ai models on both the
 - **Session-Only History**: Conversations exist in memory during the current browser session; refreshing the page resets threads (database persistence is planned for Version 2).
 - **Requires Valid `FAL_KEY`**: Live image generation, image editing, and server-side image storage uploads require a valid `FAL_KEY` with the `AGENT` preset configured in `.env.local` or `.env`.
 - **Alpha SDK**: `@fal-ai/client@1.11.0-alpha.4` is an alpha package; upstream Agent API schemas and model availability are subject to fal.ai platform updates.
+
+## Deploy on Vercel
+
+The app is one Vite frontend plus an Express API. On Vercel the frontend is served as static files and the Express app runs as a single serverless function (`api/index.ts`, wired up by `vercel.json`).
+
+1. Push the repo to GitHub and import it at vercel.com → New Project.
+2. Leave the framework preset as **Vite** (it is also set in `vercel.json`).
+3. Under **Settings → Environment Variables** add `FAL_KEY` (your fal AGENT key, value only) for Production, Preview and Development. Never use a `VITE_` prefix: that would expose the key in the browser.
+4. Deploy. **Environment variable changes only apply to a new deployment, so redeploy after adding or changing `FAL_KEY`.**
+5. Open `https://<your-app>.vercel.app/api/health` — it should return `"configured": true`.
+
+Vercel notes: generation requests can run up to 300 seconds (`maxDuration` in `vercel.json`); request bodies are limited to 4.5 MB, so uploads are limited to 3 MB; there is no login, so anyone with the link can use your fal credit.
