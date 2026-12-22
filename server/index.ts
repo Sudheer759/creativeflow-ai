@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AgentClient } from "@fal-ai/client";
+import { createAuth, resolveAuthMode, type AuthMode } from "./auth.js";
 import {
   IMAGE_EDIT_MODELS,
   TEXT_TO_IMAGE_MODELS,
@@ -38,6 +39,8 @@ export interface AppDependencies {
   getAgent?: () => AgentClient;
   uploadImageBlob?: (blob: Blob) => Promise<string>;
   hasCredentials?: () => boolean;
+  /** Override login mode (tests). Defaults to env-based APP_USERNAME/APP_PASSWORD/AUTH_SECRET. */
+  authMode?: AuthMode;
 }
 
 function sendSseEvent(res: Response, event: string, data: unknown): void {
@@ -67,6 +70,13 @@ export function createApp(deps: AppDependencies = {}) {
 
   app.use(cors());
   app.use(express.json({ limit: "12mb" }));
+
+  const auth = createAuth(deps.authMode ?? resolveAuthMode());
+  app.set("trust proxy", 1);
+  app.post("/api/auth/login", auth.login);
+  app.post("/api/auth/logout", auth.logout);
+  app.get("/api/auth/me", auth.me);
+  app.use(auth.requireAuth);
 
   app.get("/api/health", (_req: Request, res: Response) => {
     res.json({
