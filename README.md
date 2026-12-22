@@ -147,3 +147,18 @@ The app is one Vite frontend plus an Express API. On Vercel the frontend is serv
 5. Open `https://<your-app>.vercel.app/api/health` — it should return `"configured": true`.
 
 Vercel notes: generation requests can run up to 300 seconds (`maxDuration` in `vercel.json`); request bodies are limited to 4.5 MB, so uploads are limited to 3 MB; there is no login, so anyone with the link can use your fal credit.
+
+
+## Login (required for the deployed app)
+
+The deployed app is protected by a login ID and password, so strangers cannot spend the fal credit.
+Set these three environment variables in Vercel (Settings, Environment Variables, Production) and redeploy:
+
+| Variable | Purpose |
+| --- | --- |
+| `APP_USERNAME` | Login ID |
+| `APP_PASSWORD` | Password |
+| `AUTH_SECRET` | 16+ random characters that sign the session cookie (`openssl rand -hex 32`) |
+
+Without them the production server returns 503 for every API call (fail closed). Locally, leaving them unset skips the login screen.
+The session is a signed, HttpOnly cookie that lasts 12 hours; five wrong attempts lock sign-in for a minute.

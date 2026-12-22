@@ -25,7 +25,7 @@ const V2_ROADMAP = [
   "Video generation",
   "Video editing",
   "Advanced creative workflows",
-  "User authentication",
+  "Multi-user accounts & OAuth",
   "Saved projects & history",
   "Advanced image editing",
 ];

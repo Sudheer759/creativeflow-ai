@@ -416,3 +416,52 @@ describe("CreativeFlow AI V1 Image-Only API & Security Tests", () => {
     }
   });
 });
+
+describe("login", () => {
+  const authMode = {
+    mode: "enabled" as const,
+    config: { username: "demo", password: "correct horse", secret: "0123456789abcdef0123" },
+  };
+  let srv: http.Server | undefined;
+  afterEach(() => srv?.close());
+
+  it("blocks API calls without a session and allows them after login", async () => {
+    const started = await startTestServer(createApp({ authMode, hasCredentials: () => true }));
+    srv = started.server;
+    const base = started.baseUrl;
+
+    assert.equal((await fetch(`${base}/api/health`)).status, 200);
+    assert.equal((await fetch(`${base}/api/agent/conversations`, { method: "POST" })).status, 401);
+    assert.equal((await fetch(`${base}/api/auth/me`)).status, 401);
+
+    const bad = await fetch(`${base}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "demo", password: "wrong" }),
+    });
+    assert.equal(bad.status, 401);
+
+    const ok = await fetch(`${base}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "demo", password: "correct horse" }),
+    });
+    assert.equal(ok.status, 200);
+    const cookie = ok.headers.get("set-cookie") ?? "";
+    assert.match(cookie, /HttpOnly/);
+    const session = cookie.split(";")[0];
+
+    assert.equal((await fetch(`${base}/api/auth/me`, { headers: { cookie: session } })).status, 200);
+    // Tampered cookie is rejected.
+    assert.equal(
+      (await fetch(`${base}/api/auth/me`, { headers: { cookie: session.slice(0, -2) + "xx" } })).status,
+      401,
+    );
+  });
+
+  it("fails closed when production has no credentials", async () => {
+    const started = await startTestServer(createApp({ authMode: { mode: "misconfigured" } }));
+    srv = started.server;
+    assert.equal((await fetch(`${started.baseUrl}/api/agent/conversations`, { method: "POST" })).status, 503);
+  });
+});
